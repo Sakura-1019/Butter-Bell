@@ -42,6 +42,13 @@ export default function App() {
   const [query, setQuery] = useState('') // 工具栏搜索，换页时清空
   const [update, setUpdate] = useState<UpdateState>()
 
+  // 怪盗主题只是一层皮：挂在 <html data-theme="phantom"> 上，其余主题照旧跟着系统走
+  const theme = settings?.theme
+  useEffect(() => {
+    if (theme === 'phantom') document.documentElement.dataset.theme = 'phantom'
+    else delete document.documentElement.dataset.theme
+  }, [theme])
+
   const loadGames = useCallback(() => window.api.games.list().then((gs) => (setGames(gs), gs)), [])
 
   useEffect(() => {
