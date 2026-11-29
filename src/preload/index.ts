@@ -20,7 +20,7 @@ export interface Settings {
   privacyMode: boolean
   privacyOnStart: boolean
   checkUpdates: boolean
-  theme: 'system' | 'light' | 'dark'
+  theme: 'system' | 'light' | 'dark' | 'phantom' // phantom = 怪盗（P5 风格的红黑主题）
   language: string
   inboxSort: InboxSort // 待解压列表的排序，默认下载时间、新的在前
   captureHotkey: string | false // 手动截图的全局快捷键（Electron 写法）；false = 关掉

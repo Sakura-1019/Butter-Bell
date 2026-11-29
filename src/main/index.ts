@@ -47,9 +47,18 @@ if (process.platform === 'win32') app.setAppUserModelId('io.github.butterbell')
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'cover', privileges: { standard: true, secure: true } }])
 
-// 和 styles.css 里的 --ground / --muted 保持一致
+// 和 styles.css / phantom.css 里的 --ground / --muted 保持一致
+type Theme = 'system' | 'light' | 'dark' | 'phantom'
+let phantom = false // 怪盗主题：系统层面按暗色走，标题栏换成它自己的黑底
+const applyTheme = (t: Theme) => {
+  phantom = t === 'phantom'
+  nativeTheme.themeSource = phantom ? 'dark' : t
+  for (const w of BrowserWindow.getAllWindows()) w.setTitleBarOverlay(titleBar())
+}
 const titleBar = () =>
-  nativeTheme.shouldUseDarkColors
+  phantom
+    ? { color: '#0b0b0b', symbolColor: '#f2f2f2', height: 36 }
+    : nativeTheme.shouldUseDarkColors
     ? { color: '#212121', symbolColor: '#b4b4b4', height: 36 }
     : { color: '#ffffff', symbolColor: '#5e5e59', height: 36 }
 
@@ -91,7 +100,7 @@ app.whenReady().then(() => {
     const v = getSetting(db, 'capture_hotkey')
     return v === false ? false : typeof v === 'string' ? v : 'CommandOrControl+Alt+F12' // Ctrl+Shift+F12 常被别的程序占用
   }
-  nativeTheme.themeSource = (getSetting(db, 'theme') as 'system' | 'light' | 'dark' | null) ?? 'system'
+  applyTheme((getSetting(db, 'theme') as Theme | null) ?? 'system')
   if (getSetting(db, 'privacy_on_start') === true) setSetting(db, 'privacy_mode', true)
   const coversDir = join(dataDir, 'covers')
   // 封面：手选 > DLsite > 游戏目录里的图片 > RPG Maker 标题画面 > 自动截图，换掉的旧文件都删掉
@@ -479,7 +488,7 @@ app.whenReady().then(() => {
     privacyMode: getSetting(db, 'privacy_mode') === true,
     privacyOnStart: getSetting(db, 'privacy_on_start') === true,
     checkUpdates: getSetting(db, 'check_updates') !== false,
-    theme: (getSetting(db, 'theme') as 'system' | 'light' | 'dark' | null) ?? 'system',
+    theme: (getSetting(db, 'theme') as Theme | null) ?? 'system',
     language: (getSetting(db, 'language') as string | null) ?? 'zh-CN',
     inboxSort: (getSetting(db, 'inbox_sort') as InboxSort | null) ?? DEFAULT_SORT,
     captureHotkey: captureHotkey(), // false = 关掉
@@ -498,7 +507,7 @@ app.whenReady().then(() => {
       privacy_mode: (v) => typeof v === 'boolean',
       privacy_on_start: (v) => typeof v === 'boolean',
       check_updates: (v) => typeof v === 'boolean',
-      theme: (v) => ['system', 'light', 'dark'].includes(v as string),
+      theme: (v) => ['system', 'light', 'dark', 'phantom'].includes(v as string),
       locale_emulator_path: (v) => v === null,
       language: (v) => typeof v === 'string' && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(v), // 有哪些语言由界面决定
       inbox_sort: (v) => ['modified', 'name', 'size', 'added'].includes((v as InboxSort)?.key) && typeof (v as InboxSort).desc === 'boolean' && Object.keys(v as object).length === 2,
@@ -525,7 +534,7 @@ app.whenReady().then(() => {
     }
     if (value === null) db.prepare('DELETE FROM settings WHERE key = ?').run(key)
     else setSetting(db, key as string, value)
-    if (key === 'theme') nativeTheme.themeSource = value as 'system' | 'light' | 'dark'
+    if (key === 'theme') applyTheme(value as Theme)
     if (key === 'capture_hotkey') syncHotkey()
     return settings()
   })

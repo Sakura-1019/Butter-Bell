@@ -52,7 +52,7 @@ export default function Settings({ s, onChange, onInbox, update, onUpdate }: {
       <Hotkey value={s.captureHotkey} onChange={onChange} />
       <section>
         <h2>{t('settings.look')}</h2>
-        {seg(t('settings.theme'), ['system', 'light', 'dark'] as const, s.theme, (v) => t(`settings.themes.${v}`), (v) => set('theme', v))}
+        {seg(t('settings.theme'), ['system', 'light', 'dark', 'phantom'] as const, s.theme, (v) => t(`settings.themes.${v}`), (v) => set('theme', v))}
         {seg(t('settings.language'), Object.keys(LANGUAGES), s.language, (v) => LANGUAGES[v].name, (v) => (i18n.changeLanguage(v), set('language', v)), t('settings.languageHint'))}
         <div className="rowline">
           <div className="lbl">{t('settings.privacyOnStart')}<small>{t('settings.privacyOnStartHint')}</small></div>

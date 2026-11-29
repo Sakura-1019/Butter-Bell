@@ -294,7 +294,8 @@
     "themes": {
       "system": "跟随系统",
       "light": "亮色",
-      "dark": "暗色"
+      "dark": "暗色",
+      "phantom": "怪盗"
     },
     "privacyOnStart": "每次启动都先模糊封面",
     "privacyOnStartHint": "不开时，记住上次关程序时隐私模式的状态",
